@@ -16,4 +16,5 @@ dist/
 *.npz
 *.png
 *.jpg
+!docs/images/*.jpg
 *.zip

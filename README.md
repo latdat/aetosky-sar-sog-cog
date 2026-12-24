@@ -4,11 +4,27 @@ Python packages that find ships in satellite radar (SAR) images and measure how 
 
 | Package | Import | Does | Runtime dependencies |
 | --- | --- | --- | --- |
-| [`packages/sar-io`](packages/sar-io) | `aetos_sar_io` | Reads ICEYE radar images from local files and gives image windows and geometry | numpy |
-| [`packages/sar-analytics`](packages/sar-analytics) | `aetos_sar_analytics` | Finds ships; can mask land | numpy, scipy; shapely for the land mask |
-| [`packages/sar-refocus`](packages/sar-refocus) | `aetos_sar_refocus` | Sharpens one moving ship and measures one velocity component | numpy, scipy |
+| [`sar-io`](sar-io) | `aetos_sar_io` | Reads ICEYE radar images from local files and gives image windows and geometry | numpy |
+| [`sar-analytics`](sar-analytics) | `aetos_sar_analytics` | Finds ships; can mask land | numpy, scipy; shapely for the land mask |
+| [`sar-refocus`](sar-refocus) | `aetos_sar_refocus` | Sharpens one moving ship and measures one velocity component | numpy, scipy |
 
 The packages do not depend on each other. Each README describes its functions, inputs and limits.
+
+## What it looks like
+
+A ship that moves while the image is taken appears as a smear. `sar-refocus` finds the velocity that makes it sharp. Two real ships from two ICEYE spotlight scenes:
+
+![Ship 1 before and after refocusing](docs/images/before_after_scene_1.jpg)
+
+*Scene 1: 2025-10-24 22:40 UTC, Øresund, near Copenhagen. Ship length from AIS: 189 m. The velocity from AIS is +4.52 m/s, the measured one +4.75 m/s.*
+
+![Ship 2 before and after refocusing](docs/images/before_after_scene_2.jpg)
+
+*Scene 2: 2025-10-24 21:08 UTC, Black Sea near the Bosphorus. No AIS was available, so this velocity is unverified.*
+
+Range is vertical, azimuth (flight direction) is horizontal. Images: ICEYE, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped and processed; see [Data sources](#data-sources).
+
+A sharp ship shows that the motion was corrected. It does not prove the speed: that needs a comparison such as AIS.
 
 **Status: version 0.1.0, first internal release.** Read [What it does not do](#what-it-does-not-do) before you use a result.
 
@@ -17,7 +33,7 @@ The packages do not depend on each other. Each README describes its functions, i
 Python 3.11 or newer. From the repository root:
 
 ```text
-python -m pip install ./packages/sar-io ./packages/sar-analytics ./packages/sar-refocus
+python -m pip install ./sar-io ./sar-analytics ./sar-refocus
 ```
 
 ## First result, no data needed
@@ -34,7 +50,7 @@ true +5.000 m/s, measured +5.000 m/s, clear=True, seg_spread=0.000 m/s, peak 10 
 
 ## With an ICEYE product
 
-You need the SLC GeoTIFF and its JSON file. No product is included; ask the SAR team or use the ICEYE open-data catalogue.
+You need the SLC GeoTIFF and its JSON file. No product is included. Free products are in the [ICEYE open-data catalogue](https://registry.opendata.aws/iceye-opendata/).
 
 ```text
 python examples/ship_velocity.py <scene>_SLC.tif <scene>_SLC.json --ships 1
@@ -50,9 +66,9 @@ python examples/ship_velocity.py <scene>_SLC.tif <scene>_SLC.json --ships 1
 
 ## Three mistakes that raise no error
 
-1. **Box in the wrong frame.** `sar-io` and `sar-analytics` use the raw image grid. `sar-refocus` needs the box in the flipped ("normalised") window. See [Orientation](packages/sar-refocus/README.md#orientation-and-bounding-box).
-2. **Wrong `sigma_conj`.** It flips the sign of the velocity. `+1` is supported by one ICEYE Spot scene; check it for anything else. See [Sign convention](packages/sar-refocus/README.md#sign-convention).
-3. **Satellite state at the wrong time.** It must be the centre of the aperture. `scene.radar_params` gives the right one for spotlight images. See [Inputs](packages/sar-refocus/README.md#inputs).
+1. **Box in the wrong frame.** `sar-io` and `sar-analytics` use the raw image grid. `sar-refocus` needs the box in the flipped ("normalised") window. See [Orientation](sar-refocus/README.md#orientation-and-bounding-box).
+2. **Wrong `sigma_conj`.** It flips the sign of the velocity. `+1` is supported by one ICEYE Spot scene; check it for anything else. See [Sign convention](sar-refocus/README.md#sign-convention).
+3. **Satellite state at the wrong time.** It must be the centre of the aperture. `scene.radar_params` gives the right one for spotlight images. See [Inputs](sar-refocus/README.md#inputs).
 
 ## Which grid a box is in
 
@@ -101,7 +117,12 @@ Run the packages one at a time; one `pytest` call from the repository root does 
 
 ## Data sources
 
-No SAR images are stored here. `examples/iceye_ships.json` contains positions and velocities derived from an ICEYE image. The terms of use of that data must be confirmed by Legal before anything is shared outside Aetosky.
+No SAR products are stored here. The two pictures in `docs/images/` and the positions and velocities in `examples/iceye_ships.json` were derived from products of the [ICEYE Open Data Program](https://sar.iceye.com/6.0.6/opendata/opendata/), which ICEYE provides under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (checked 2026-12-24). Keep the credit to ICEYE when you reuse them.
+
+| Picture | Product |
+| --- | --- |
+| Scene 1 | `ICEYE_U3CH2X_20251024T224054Z_6733326_X50_SLF` |
+| Scene 2 | `ICEYE_SXKDQK_20251024T210843Z_6729165_X50_SLF` |
 
 ## Contact
 
