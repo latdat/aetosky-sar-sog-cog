@@ -2,7 +2,7 @@
 
 Needs the full SLC GeoTIFF and JSON of the scene named in iceye_ships.json (not in this repository).
 PASS means "same numbers as the proof of concept". It does not mean that the velocities are right.
-One ship takes about 5 minutes and 3 GB of RAM.
+One ship takes about 5 to 10 minutes and 3 GB of RAM.
 
     python check_reproduction.py <scene>_SLC.tif <scene>_SLC.json --ship ship_1
 """

@@ -57,7 +57,7 @@ v_curv = (S_dot . v_ship) / |V_perp|  =  v_az - (R_dot / |V_perp|) * v_los
 
 If the radar looks exactly sideways, `R_dot = 0` and `v_curv = v_az`. If it looks forward or backward (squint), `v_curv` also contains a part of `v_los`. The vector `result.geometry["e_curv"]` gives the projection for any ship velocity in ECEF coordinates: `v_curv = dot(e_curv, v_ship)`.
 
-**Why `S_dot` and not `V_perp`.** Let `u` be the unit vector from the target to the satellite.
+**Why `S_dot` and not `V_perp`.** Let `u` be the unit vector from the target to the satellite, `R` the satellite-target distance and `R_ddot` its second time derivative.
 
 1. A ship with velocity `v_ship` has range rate `R_dot - v_ship . u` and range acceleration `R_ddot - 2 (V_perp . v_ship) / R`.
 2. The image shows the ship where a stationary point has the same range and the same range rate. That point has range acceleration `R_ddot + 2 R_dot (v_ship . u) / R`.
@@ -146,7 +146,7 @@ Fixed in the code: the full-aperture run searches ±3 m/s around the main result
 | `v_curv` | the main result, m/s (6 s window) |
 | `v_az` | the same number as `v_curv`. Despite its name it is not the `v_az` of the formula above |
 | `v_coarse` | best grid value of the main run, m/s |
-| `clear`, `clear_info` | whether the entropy curve has one distinct minimum, and the numbers behind it: `margin_05_frac` and `second_min_gap_frac` (the two quantities described below, as fractions of the range `H_span`) and `unique_global` |
+| `clear`, `clear_info` | whether the entropy curve has one distinct minimum, and the numbers behind it: `margin_05_frac` and `second_min_gap_frac` (the two quantities described below, as fractions of the range `H_span`) and `unique_global` (whether the best grid value agrees with the refined result) |
 | `v_full` | `v_curv` from the full aperture, m/s |
 | `seg_vals`, `seg_spread` | `v_curv` from three segments of the aperture; largest minus smallest, m/s |
 | `H_best` | Shannon entropy at the minimum, in nats; it depends on the size of the region, so do not compare ships |
@@ -173,7 +173,7 @@ Fixed in the code: the full-aperture run searches ±3 m/s around the main result
 | `S_dot`, `e_curv` | satellite velocity, m/s; `S_dot / V_perp_mag`, the projection vector of `v_curv` |
 | `u_hat` | unit vector from target to satellite |
 | `e_az`, `e_az_horiz`, `e_az_horiz_mag` | unit vector along `V_perp`; its horizontal direction; length of its horizontal part |
-| `az_heading_deg`, `psi_sat_deg` | heading of `e_az_horiz` and of the satellite, degrees clockwise from north |
+| `az_heading_deg`, `psi_sat_deg` | heading of `e_az_horiz` at the target, and of the satellite at the point below it, degrees clockwise from north |
 | `g_hat` | horizontal unit vector pointing away from the satellite |
 | `e_E`, `e_N` | local east and north unit vectors |
 | `lat_deg`, `lon_deg`, `h_m` | target position |
