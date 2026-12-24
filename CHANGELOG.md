@@ -3,7 +3,7 @@
 ## Unreleased
 
 - The package folders moved from packages/ to the repository root.
-- README: before/after pictures of two real scenes, ICEYE data licence and credit.
+- README: before/after pictures of four real ships in two scenes, ICEYE data licence and credit.
 
 ## 0.1.0 - 2026-12-24
 

@@ -12,15 +12,24 @@ The packages do not depend on each other. Each README describes its functions, i
 
 ## What it looks like
 
-A ship that moves while the image is taken appears as a smear. `sar-refocus` finds the velocity that makes it sharp. Two real ships from two ICEYE spotlight scenes:
+A ship that moves while the image is taken appears as a smear. `sar-refocus` finds the velocity that makes it sharp. Four real ships from two ICEYE spotlight scenes:
 
-![Ship 1 before and after refocusing](docs/images/before_after_scene_1.jpg)
+**Scene 1: Øresund, near Copenhagen, 2025-10-24 22:40 UTC**
 
-*Scene 1: 2025-10-24 22:40 UTC, Øresund, near Copenhagen. Ship length from AIS: 189 m. The velocity from AIS is +4.52 m/s, the measured one +4.75 m/s.*
+![Ships A and B before and after refocusing](docs/images/before_after_scene_1.jpg)
 
-![Ship 2 before and after refocusing](docs/images/before_after_scene_2.jpg)
+**Scene 2: Black Sea near the Bosphorus, 2025-10-24 21:08 UTC**
 
-*Scene 2: 2025-10-24 21:08 UTC, Black Sea near the Bosphorus. No AIS was available, so this velocity is unverified.*
+![Ships C and D before and after refocusing](docs/images/before_after_scene_2.jpg)
+
+| Ship | `v_curv` measured | `v_curv` from AIS | Length from AIS |
+| --- | ---: | ---: | ---: |
+| A | -4.56 m/s | -4.44 m/s | 89 m |
+| B | +4.75 m/s | +4.52 m/s | 189 m |
+| C | +4.23 m/s | no AIS available, unverified | - |
+| D | +3.83 m/s | no AIS available, unverified | - |
+
+Ships A and B move in opposite directions, so their velocities have opposite signs and their smears curve in opposite directions. Ships C and D are `ship_1` and `ship_2` in `examples/iceye_ships.json`.
 
 Range is vertical, azimuth (flight direction) is horizontal. Images: ICEYE, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped and processed; see [Data sources](#data-sources).
 

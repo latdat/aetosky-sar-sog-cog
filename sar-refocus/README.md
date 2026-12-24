@@ -188,8 +188,8 @@ where `f_tau` is range frequency and `f_eta` is Doppler frequency. The image is 
 
 | Ship | `v_curv` measured | `v_curv` from AIS | Difference |
 | --- | ---: | ---: | ---: |
-| 1 | -4.56 m/s | -4.44 m/s | -0.12 m/s |
-| 2 | +4.75 m/s | +4.52 m/s | +0.23 m/s |
+| A | -4.56 m/s | -4.44 m/s | -0.12 m/s |
+| B | +4.75 m/s | +4.52 m/s | +0.23 m/s |
 
 **Comparison with the proof of concept** (the internal research code this package was copied from): all 12 values for these two ships are identical (`v_curv` for the 6 s window, the full aperture and three segments, and `seg_spread`). This shows that the copy is faithful, not that the velocities are accurate. It needs that code and its data, so it cannot be repeated from this repository.
 
