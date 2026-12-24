@@ -133,9 +133,9 @@ def estimate_doppler_centroid_and_skew(c, d_tau, d_eta, B_r, mask=None, n_subban
     # slope. If removing the slope narrows the occupied Doppler fraction by more than 0.03, remove only f_dc0.
     Sa = deramp_to_spectrum(c_work, d_tau, d_eta, f_dc0_accc, a_skew_meas)
     rho_a = measure_spectral_occupancy(Sa)["rho_hat"]
-    stolt_parallelogram = (rho_0 - rho_a) > 0.03
-    a_skew_deramp = 0.0 if stolt_parallelogram else a_skew_meas
-    f_dc0_deramp = float(f_dc0_accc) if stolt_parallelogram else f_dc0_meas
+    skewed_support = (rho_0 - rho_a) > 0.03
+    a_skew_deramp = 0.0 if skewed_support else a_skew_meas
+    f_dc0_deramp = float(f_dc0_accc) if skewed_support else f_dc0_meas
 
     return {
         "f_dc0_hz": f_dc0_deramp,
@@ -143,7 +143,7 @@ def estimate_doppler_centroid_and_skew(c, d_tau, d_eta, B_r, mask=None, n_subban
         "f_dc0_box_hz": float(f_dc0_box),
         "a_skew": a_skew_meas,
         "a_skew_deramp": float(a_skew_deramp),
-        "stolt_parallelogram": bool(stolt_parallelogram),
+        "skewed_support": bool(skewed_support),
         "rho_at_zero_skew": float(rho_0),
         "rho_at_meas_skew": float(rho_a),
         "a_skew_accc": float(a_accc),

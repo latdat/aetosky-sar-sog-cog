@@ -1,6 +1,7 @@
 import numpy as np
 from aetos_sar_refocus._spectral import spectrum_to_image
 
+# Default K_s, V_perp and R are rounded values of an ICEYE spotlight scene at X band.
 def synthetic_chip(v_true, N_r=128, N_a=2048, K_s=-4235.5, V_perp=7339.0, R=743919.0):
     d_tau = 2.0 * 0.083267 / 299792458.0
     d_eta = 1.0 / 82288.472

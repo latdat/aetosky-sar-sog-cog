@@ -21,7 +21,7 @@ class RadarParams:
     target_lat_deg: float
     target_lon_deg: float
     target_height_m: float            # above the WGS84 ellipsoid
-    f_dc0: float | None = None        # Doppler centroid, Hz; None = estimate it from the chip
+    f_dc0: float | None = None        # Doppler centroid of the normalised chip, Hz; None = estimate it
     a_skew: float | None = None       # slope of the Doppler centroid against range frequency; not read
     a_skew_deramp: float | None = None  # slope to remove; None = RefocusConfig.a_skew_deramp
     o_r: int = 1                      # +1: rows grow away from the satellite, -1: towards it
@@ -60,7 +60,7 @@ class RefocusConfig:
 @dataclass
 class RefocusResult:
     """Results of the five runs. Velocities are m/s; roi and c_refocused are in the normalised chip."""
-    v_az: float                    # same value as v_curv; name kept from the solver
+    v_az: float                    # same value as v_curv, not the v_az of the README formula
     v_coarse: float                # best grid value of the main run
     clear: bool                    # True if the entropy curve of the main run has one distinct minimum
     clear_info: dict[str, Any]

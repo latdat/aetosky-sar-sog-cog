@@ -51,11 +51,13 @@ v_curv = (S_dot . v_ship) / |V_perp|  =  v_az - (R_dot / |V_perp|) * v_los
 | --- | --- |
 | `S_dot` | satellite velocity vector |
 | `V_perp` | part of `S_dot` perpendicular to the line of sight; `\|V_perp\|` is about 7000 to 7600 m/s |
-| `v_az` | ship velocity along `V_perp`, m/s; positive in the flight direction |
+| `v_az` | ship velocity along `V_perp`, m/s; positive in the flight direction. Not the output field `v_az`, see [Outputs](#outputs) |
 | `v_los` | ship velocity along the line of sight, m/s; positive when moving away from the satellite |
 | `R_dot` | rate of change of the satellite-target distance, m/s; 0 when the target is exactly abeam |
 
 If the radar looks exactly sideways, `R_dot = 0` and `v_curv = v_az`. If it looks forward or backward (squint), `v_curv` also contains a part of `v_los`. The vector `result.geometry["e_curv"]` gives the projection for any ship velocity in ECEF coordinates: `v_curv = dot(e_curv, v_ship)`.
+
+Why `S_dot` and not `V_perp`: a moving ship appears in the image where a stationary target with the same range and the same Doppler frequency would be. The method measures how the ship differs from that target, and this difference depends on `S_dot . v_ship`.
 
 `v_curv` is **not** speed or course over ground. Those need a second velocity component, which this package does not measure.
 
@@ -63,7 +65,7 @@ If the radar looks exactly sideways, `R_dot = 0` and `v_curv = v_az`. If it look
 
 - **`v_curv > 0`: the ship moves in the satellite's flight direction. `v_curv < 0`: against it.**
 - The sign is right only if `sigma_conj` is right. `sigma_conj` says whether the product stores the complex image (`+1`) or its complex conjugate (`-1`). **The wrong value flips the sign of `v_curv`, and `clear` stays `True`.** `o_r` and `o_a` do not change the sign.
-- **`sigma_conj = +1` is supported by one ICEYE Spot scene only**: with `+1`, the sign agrees with AIS for two ships that moved in opposite directions (see [Validation](#validation)). It has not been checked for other ICEYE modes, other processor versions or other sensors. Check it with a ship of known direction before you rely on the sign. The package cannot detect a wrong value.
+- **`sigma_conj = +1` is supported by one ICEYE spotlight scene only**: with `+1`, the sign agrees with AIS for two ships that moved in opposite directions (see [Validation](#validation)). It has not been checked for other ICEYE modes, other processor versions or other sensors. Check it with a ship of known direction before you rely on the sign. The package cannot detect a wrong value.
 
 ## Inputs
 
@@ -79,14 +81,14 @@ If the radar looks exactly sideways, `R_dot = 0` and `v_curv = v_az`. If it look
 | `satellite_acceleration_ecef` | satellite acceleration, shape `(3,)` | m/s² | required |
 | `target_lat_deg`, `target_lon_deg` | ship position, WGS84 | degrees | required |
 | `target_height_m` | height above the WGS84 ellipsoid | m | required |
-| `f_dc0` | Doppler centroid; `None` estimates it from the chip | Hz | `None` |
+| `f_dc0` | Doppler centroid of the **normalised** chip (flipping axis 1 or conjugating changes its sign); `None` estimates it from the chip | Hz | `None` |
 | `a_skew_deramp` | slope of the Doppler centroid against range frequency to remove; `None` uses `RefocusConfig` | - | `None` |
 | `o_r` | `+1`: rows grow away from the satellite; `-1`: towards it | - | `1` |
-| `o_a` | `+1`: columns grow in the flight direction; `-1`: against it | - | `1` |
+| `o_a` | `+1`: columns grow with the flight direction; `-1`: against it. Under squint the axis is not exactly parallel to the flight direction | - | `1` |
 | `sigma_conj` | see [Sign convention](#sign-convention) | - | `1` |
 | `a_skew`, `rho_nom` | metadata only, not read by `refocus_chip` | - | `None` |
 
-**Time of the satellite state.** Position, velocity and acceleration must be taken at the **centre of the synthetic aperture**, not at the zero-Doppler time (when the target is exactly abeam). For ICEYE spotlight images this is the `datetime` field of the product, the same for every target in the scene, and `scene.radar_params` of `aetos-sar-io` returns it. In stripmap images the aperture centre differs from target to target, so that state is right only near the scene centre. The two times can differ by many seconds: 19.2 s in the validation scene. In a synthetic test with 17 degrees of squint, using the zero-Doppler state gave 6.1 m/s for a true 5.0 m/s, with `clear=True`. (Both numbers come from separate tests and cannot be repeated from this repository.)
+**Time of the satellite state.** Position, velocity and acceleration must be taken at the **centre of the synthetic aperture**, not at the zero-Doppler time (when the target is exactly abeam). For ICEYE spotlight images this is the `datetime` field of the product, the same for every target in the scene, and `scene.radar_params` of `aetos-sar-io` returns it. In stripmap images the aperture centre differs from target to target, so that state is right only near the scene centre. The two times can differ by many seconds: about 30 s in the validation scene, where the squint is 16 degrees. In a synthetic test with 17 degrees of squint, using the zero-Doppler state gave 6.1 m/s for a true 5.0 m/s, with `clear=True`. (Both numbers come from separate tests and cannot be repeated from this repository.)
 
 ### Orientation and bounding box
 
@@ -111,7 +113,7 @@ The search needs image columns on both sides of the box, because a wrong trial v
 ceil(|V_perp| * v_span * T_win / (V_eff2 * d_eta)) + 100
 ```
 
-This is about 1200 columns with the default settings and ICEYE Spot sampling. If the chip is smaller, the region is cut at the chip edge without a warning. Rows are not extended.
+This is about 1200 columns with the default settings and ICEYE spotlight sampling. If the chip is smaller, the region is cut at the chip edge without a warning. Rows are not extended.
 
 A chip with NaN or infinite values is rejected. Choose a window without missing pixels.
 
@@ -136,7 +138,7 @@ Fixed in the code: the full-aperture run searches ±3 m/s around the main result
 | Field of `RefocusResult` | Meaning |
 | --- | --- |
 | `v_curv` | the main result, m/s (6 s window) |
-| `v_az` | the same number; name kept from the solver |
+| `v_az` | the same number as `v_curv`. Despite its name it is not the `v_az` of the formula above |
 | `v_coarse` | best grid value of the main run, m/s |
 | `clear`, `clear_info` | whether the entropy curve has one distinct minimum, and the numbers behind it |
 | `v_full` | `v_curv` from the full aperture, m/s |
@@ -148,7 +150,7 @@ Fixed in the code: the full-aperture run searches ±3 m/s around the main result
 
 ### How to read the result
 
-- `clear=True` means all three hold: the fine search stayed next to the lowest grid point; the entropy 0.5 m/s to each side is higher by at least 1 % of the curve's range; and any other local minimum is higher by at least 20 % of it. It describes the shape of the curve. It does not prove that the box, the sign or the satellite state is right.
+- `clear=True` means that the entropy 0.5 m/s to each side of the result is higher by at least 1 % of the curve's range, and that any other local minimum more than 0.5 m/s away is higher by at least 20 % of it. It describes the shape of the curve. It does not prove that the box, the sign or the satellite state is right.
 - `clear=False`: do not use the velocity. A ship faster than the search range ends at its edge with `clear=False`.
 - `seg_spread` shows how much the result changes during the aperture. There is no validated threshold. For the two ships compared with AIS it was 1.24 and 1.44 m/s.
 
@@ -184,9 +186,15 @@ where `f_tau` is range frequency and `f_eta` is Doppler frequency. The image is 
 
 ## Validation
 
-**Comparison with AIS** (position, speed and course sent by the ships): two ships in one ICEYE Spot scene. That is too few to state an accuracy.
+**Comparison with AIS** (positions broadcast by the ships): two ships in one ICEYE spotlight scene, `ICEYE_U3CH2X_20251024T224054Z_6733326_X50_SLF`. That is too few to state an accuracy.
 
-AIS does not send `v_curv`. It was computed from the AIS speed over ground (SOG) and course over ground (COG) with the formula above: `v_curv = dot(e_curv, v_ship)`.
+AIS does not send `v_curv`. Speed (SOG) and course over ground (COG) are a straight-line fit to the AIS positions within 30 s of the image time. They were converted with the formula above, `v_curv = dot(e_curv, v_ship)`. For this scene the horizontal part of `e_curv` is -0.3688 to the east and -0.9744 to the north, so you can repeat the calculation:
+
+```text
+v_curv = SOG * (-0.3688 * sin(COG) - 0.9744 * cos(COG))
+```
+
+`e_curv` is 1.04 long instead of 1 because of the squint (16 degrees). The satellite heading was 196.7 degrees.
 
 | Ship | SOG, COG from AIS | `v_curv` computed from AIS | `v_curv` measured | Difference |
 | --- | ---: | ---: | ---: | ---: |
@@ -195,7 +203,7 @@ AIS does not send `v_curv`. It was computed from the AIS speed over ground (SOG)
 
 **Comparison with the proof of concept** (the internal research code this package was copied from): all 12 values for these two ships are identical (`v_curv` for the 6 s window, the full aperture and three segments, and `seg_spread`). This shows that the copy is faithful, not that the velocities are accurate. It needs that code and its data, so it cannot be repeated from this repository.
 
-**Tests in this package:** synthetic point targets at -8, 0 and +5 m/s are recovered within 0.01 m/s; the full chain from a satellite state vector; the bounding-box frame; and rejection of invalid input. Point targets are ideal, so exact recovery shows that the chain is wired correctly, not how accurate it is on real ships.
+**Tests in this package:** the simulated ships are blurred with the same formula that the solver inverts, so these tests check the code, not the physics. Synthetic point targets at -8, 0 and +5 m/s are recovered within 0.01 m/s; the full chain from a satellite state vector; the bounding-box frame; and rejection of invalid input. Point targets are ideal, so exact recovery shows that the chain is wired correctly, not how accurate it is on real ships.
 
 Run the tests from the package directory:
 

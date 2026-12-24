@@ -4,7 +4,7 @@
 
 `aetos-sar-io` is a standalone Python 3.11+ package that opens an ICEYE single-look complex (SLC) image and gives complex chips (small image windows), multilooked intensity and geometry. The product is two local files: a GeoTIFF with the pixels and a JSON with the metadata. Terms are explained in the glossary of the repository README. Its only runtime dependency is NumPy. It makes no network access.
 
-Image coordinates are always the raw TIFF grid: `row` = line = slant range, `col` = sample = azimuth, 0-based. The image is never flipped; `params["o_r"]` is `+1` if rows grow away from the satellite and `-1` if they grow towards it; `params["o_a"]` is `+1` if columns grow in the flight direction and `-1` if against it.
+Image coordinates are always the raw TIFF grid: `row` = line = slant range, `col` = sample = azimuth, 0-based. The image is never flipped; `params["o_r"]` is `+1` if rows grow away from the satellite and `-1` if they grow towards it; `params["o_a"]` is `+1` if columns grow with the flight direction and `-1` if against it. If the radar looks ahead or behind (squint), the column axis is not exactly parallel to the flight direction.
 
 ## Installation
 
@@ -111,7 +111,7 @@ python -m unittest discover -s tests -t .
 ## Limitations
 
 - ICEYE SLC only, local files only, uncompressed tiled TIFF only.
-- `sigma_conj` (the phase sign convention) is not returned by `radar_params`: the reader cannot determine it. The value `+1` is supported by one ICEYE Spot scene; see "Sign convention" in the `aetos-sar-refocus` README.
+- `sigma_conj` (the phase sign convention) is not returned by `radar_params`: the reader cannot determine it. The value `+1` is supported by one ICEYE spotlight scene; see "Sign convention" in the `aetos-sar-refocus` README.
 - `radar_params` uses the satellite state at the centre of the synthetic aperture (`properties["datetime"]`, time offset 0) and scene-centre sampling values, including `T_ap`. This is the state `aetos-sar-refocus` needs for spotlight images. In stripmap images the aperture centre differs from target to target, so it is right only near the scene centre. Do not replace it with the state at `scene.orbit.zero_doppler_time(...)`.
 - Pixels in missing tiles are NaN. `aetos-sar-refocus` rejects a chip with NaN: choose another window.
 - For products with `amplitude_mapping.function == "power"`, `read_chip` linearises the amplitude and rescales each chip to median amplitude 100, so it is not calibrated and not comparable between chips. `multilook_intensity` linearises without this rescaling, so the two are on different scales.

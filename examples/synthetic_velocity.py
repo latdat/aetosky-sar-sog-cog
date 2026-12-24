@@ -2,8 +2,8 @@
 
     python synthetic_velocity.py --speed 5
 
-Takes about 15 seconds. The point target is ideal, so this shows that the installation works and how
-the functions are called. It says nothing about accuracy on real images.
+Takes about 15 seconds. The point target is ideal and is blurred with the same formula that the package
+inverts. This shows that the installation works and how the functions are called, not accuracy on real images.
 """
 import argparse
 
