@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aetos-sar-refocus"
+version = "0.1.0"
+description = "Standalone SAR phase refocus and minimum-Shannon-entropy velocity estimator"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "LicenseRef-Aetosky-Proprietary"
+maintainers = [{ name = "Aetosky SAR team" }]
+dependencies = ["numpy>=2.3", "scipy>=1.16"]
+# Runtime dependencies must be MIT/Apache/BSD.
+
+[tool.setuptools.packages.find]
+where = ["src"]

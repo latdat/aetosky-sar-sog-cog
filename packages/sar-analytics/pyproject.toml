@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aetos-sar-analytics"
+version = "0.1.0"
+description = "Standalone SAR ship detection: Gamma CA-CFAR with an optional land mask"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "LicenseRef-Aetosky-Proprietary"
+maintainers = [{ name = "Aetosky SAR team" }]
+dependencies = ["numpy>=2.3", "scipy>=1.16"]
+# Core runtime dependencies must be MIT/Apache/BSD. See README before using the optional extra.
+
+[project.optional-dependencies]
+landmask = ["shapely>=2.1"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

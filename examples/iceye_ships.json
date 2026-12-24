@@ -1,0 +1,75 @@
+{
+  "scene": "ICEYE_SXKDQK_20251024T210843Z_6729165_X50_SLF",
+  "note": "Velocities in m/s from the proof of concept (run of 2026-12-18). No AIS was available, so they are unverified. raw_window is in the raw TIFF grid; bbox_normalised is relative to the flipped chip. Boxes are CFAR detections inside outlines drawn by hand.",
+  "ships": [
+    {
+      "id": "ship_1",
+      "raw_window": [
+        13824,
+        15872,
+        17408,
+        24064
+      ],
+      "bbox_normalised": [
+        888,
+        1176,
+        2136,
+        4296
+      ],
+      "lat_deg": 41.198738693454466,
+      "lon_deg": 29.106684697412252,
+      "reference": {
+        "v_curv_6s": 4.230972057787664,
+        "v_curv_full": 4.3380805688200885,
+        "seg_spread": 0.8576323444130507
+      },
+      "warning": ""
+    },
+    {
+      "id": "ship_2",
+      "raw_window": [
+        13312,
+        15360,
+        40960,
+        48128
+      ],
+      "bbox_normalised": [
+        864,
+        1176,
+        2256,
+        4920
+      ],
+      "lat_deg": 41.21421720863302,
+      "lon_deg": 29.120186346856574,
+      "reference": {
+        "v_curv_6s": 3.832199838444202,
+        "v_curv_full": 3.769843059745654,
+        "seg_spread": 0.7431255086061039
+      },
+      "warning": ""
+    },
+    {
+      "id": "ship_3",
+      "raw_window": [
+        12800,
+        14848,
+        0,
+        5120
+      ],
+      "bbox_normalised": [
+        792,
+        1080,
+        2568,
+        5112
+      ],
+      "lat_deg": 41.18720658246519,
+      "lon_deg": 29.09275117040758,
+      "reference": {
+        "v_curv_6s": 4.560691887532739,
+        "v_curv_full": 4.677320314780153,
+        "seg_spread": 0.9119324705053646
+      },
+      "warning": "Do not trust this velocity: the chip is cut at the scene edge, and a second estimate in the proof of concept (from sub-aperture images) gave -0.80 m/s instead of +4.56 m/s. Kept only to test reproduction."
+    }
+  ]
+}
