@@ -22,12 +22,14 @@ A ship that moves while the image is taken appears as a smear. `sar-refocus` fin
 
 ![Ships C and D before and after refocusing](docs/images/before_after_scene_2.jpg)
 
-| Ship | `v_curv` measured | `v_curv` from AIS | Length from AIS |
+| Ship | Velocity along the satellite track, measured | The same, computed from AIS | Speed and course sent by AIS |
 | --- | ---: | ---: | ---: |
-| A | -4.56 m/s | -4.44 m/s | 89 m |
-| B | +4.75 m/s | +4.52 m/s | 189 m |
+| A | -4.56 m/s | -4.44 m/s | 4.76 m/s, 354.3° |
+| B | +4.75 m/s | +4.52 m/s | 5.11 m/s, 168.8° |
 | C | +4.23 m/s | no AIS available, unverified | - |
 | D | +3.83 m/s | no AIS available, unverified | - |
+
+The radar measures only the part of the velocity along the satellite track, not the full speed of the ship. AIS sends speed and course, so both were projected on the same direction before comparing. `+` means with the satellite, `-` against it. The exact definition is in the [sar-refocus README](sar-refocus/README.md#what-v_curv-is), where this value is called `v_curv`.
 
 Ships A and B move in opposite directions, so their velocities have opposite signs and their smears curve in opposite directions. Ships C and D are `ship_1` and `ship_2` in `examples/iceye_ships.json`.
 
@@ -69,7 +71,7 @@ python examples/ship_velocity.py <scene>_SLC.tif <scene>_SLC.json --ships 1
 
 ## What it does not do
 
-- **No speed or course over ground.** The result, `v_curv`, is one component of the velocity: positive if the ship moves in the satellite's flight direction, negative against it. Speed and course need a second component, which is not measured.
+- **No speed or course over ground.** The result is one component of the velocity, the part along the satellite track (`v_curv` in the code): positive if the ship moves in the satellite's flight direction, negative against it. Speed and course need a second component, which is not measured.
 - **Accuracy is not established.** The result was compared with AIS for two ships in one scene; the differences were -0.12 and +0.23 m/s. All other checks show only that the packages give the same numbers as the proof of concept.
 - **ICEYE only.** `sar-io` reads no other sensor. The other two packages accept arrays from any sensor but were tested on ICEYE only.
 
