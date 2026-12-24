@@ -3,7 +3,7 @@
     python ship_velocity.py <scene>_SLC.tif <scene>_SLC.json --ships 1
 
 Prints v_curv for the brightest detections. No land mask is used, so bright objects on land are listed
-too. Reading the whole scene takes minutes for a 15 GB product; one ship then takes about 5 minutes and
+too. Reading the whole scene takes minutes for a 15 GB product; one ship then takes about 5 to 10 minutes and
 3 GB of RAM.
 """
 import argparse

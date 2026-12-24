@@ -57,7 +57,13 @@ v_curv = (S_dot . v_ship) / |V_perp|  =  v_az - (R_dot / |V_perp|) * v_los
 
 If the radar looks exactly sideways, `R_dot = 0` and `v_curv = v_az`. If it looks forward or backward (squint), `v_curv` also contains a part of `v_los`. The vector `result.geometry["e_curv"]` gives the projection for any ship velocity in ECEF coordinates: `v_curv = dot(e_curv, v_ship)`.
 
-Why `S_dot` and not `V_perp`: a moving ship appears in the image where a stationary target with the same range and the same Doppler frequency would be. The method measures how the ship differs from that target, and this difference depends on `S_dot . v_ship`.
+**Why `S_dot` and not `V_perp`.** Let `u` be the unit vector from the target to the satellite.
+
+1. A ship with velocity `v_ship` has range rate `R_dot - v_ship . u` and range acceleration `R_ddot - 2 (V_perp . v_ship) / R`.
+2. The image shows the ship where a stationary point has the same range and the same range rate. That point has range acceleration `R_ddot + 2 R_dot (v_ship . u) / R`.
+3. The blur, and so the method, depends on the difference: `-2 (S_dot . v_ship) / R`, because `S_dot = V_perp + R_dot u`.
+
+Terms in `|v_ship|^2` and the small change of the satellite acceleration term are neglected.
 
 `v_curv` is **not** speed or course over ground. Those need a second velocity component, which this package does not measure.
 
@@ -140,7 +146,7 @@ Fixed in the code: the full-aperture run searches ±3 m/s around the main result
 | `v_curv` | the main result, m/s (6 s window) |
 | `v_az` | the same number as `v_curv`. Despite its name it is not the `v_az` of the formula above |
 | `v_coarse` | best grid value of the main run, m/s |
-| `clear`, `clear_info` | whether the entropy curve has one distinct minimum, and the numbers behind it |
+| `clear`, `clear_info` | whether the entropy curve has one distinct minimum, and the numbers behind it: `margin_05_frac` and `second_min_gap_frac` (the two quantities described below, as fractions of the range `H_span`) and `unique_global` |
 | `v_full` | `v_curv` from the full aperture, m/s |
 | `seg_vals`, `seg_spread` | `v_curv` from three segments of the aperture; largest minus smallest, m/s |
 | `H_best` | Shannon entropy at the minimum, in nats; it depends on the size of the region, so do not compare ships |
@@ -152,7 +158,7 @@ Fixed in the code: the full-aperture run searches ±3 m/s around the main result
 
 - `clear=True` means that the entropy 0.5 m/s to each side of the result is higher by at least 1 % of the curve's range, and that any other local minimum more than 0.5 m/s away is higher by at least 20 % of it. It describes the shape of the curve. It does not prove that the box, the sign or the satellite state is right.
 - `clear=False`: do not use the velocity. A ship faster than the search range ends at its edge with `clear=False`.
-- `seg_spread` shows how much the result changes during the aperture. There is no validated threshold. For the two ships compared with AIS it was 1.24 and 1.44 m/s.
+- `seg_spread` is the spread of three estimates, not a measured change of the ship's speed. The method uses one constant `K_s` for the whole aperture, which shifts the estimates of the outer segments. A simulated ship at constant velocity gave a spread of 0.5 to 0.8 m/s at 16.5 degrees of squint, while the main result stayed within 0.01 m/s (separate test, not in this repository). There is no validated threshold. For the two ships compared with AIS it was 1.24 and 1.44 m/s.
 
 ### Keys of `geometry`
 
@@ -182,7 +188,9 @@ For a trial velocity `v`, the azimuth frequency rate is `K_m = K_s + 4 * |V_perp
 phi = pi * f_eta^2 / (1 + f_tau / f_c) * (1/|K_s| - 1/|K_m|)
 ```
 
-where `f_tau` is range frequency and `f_eta` is Doppler frequency. The image is formed again and its Shannon entropy is measured. The velocity with the lowest entropy is the result.
+where `f_tau` is range frequency (0 at the carrier) and `f_eta` is Doppler frequency relative to the Doppler centroid `f_dc0`, which is removed first. The azimuth window keeps `|f_eta| <= |K_s| * T_win / 2`.
+
+The image `c` is formed again and its Shannon entropy is measured inside `roi`: `H = -sum(p * ln(p))` with `p = |c|^2 / sum(|c|^2)`. The velocity with the lowest entropy is the result.
 
 ## Validation
 
@@ -194,7 +202,7 @@ AIS does not send `v_curv`. Speed (SOG) and course over ground (COG) are a strai
 v_curv = SOG * (-0.3688 * sin(COG) - 0.9744 * cos(COG))
 ```
 
-`e_curv` is 1.04 long instead of 1 because of the squint (16 degrees). The satellite heading was 196.7 degrees.
+`e_curv` is 1.04 long instead of 1 because of the squint: 1 / cos(16.4 degrees). It points to 200.7 degrees at the ship. The satellite heading, 196.7 degrees, is measured at the point below the satellite, where north has a different direction. Use the vector above, not the heading.
 
 | Ship | SOG, COG from AIS | `v_curv` computed from AIS | `v_curv` measured | Difference |
 | --- | ---: | ---: | ---: | ---: |
@@ -216,7 +224,7 @@ If the package is installed, the tests use the installed copy; otherwise they us
 ## Limitations
 
 - One velocity component only; no speed or course over ground.
-- One rigid ship at constant velocity per box. Accelerating or turning ships are not modelled; expect a large `seg_spread`.
+- One rigid ship at constant velocity per box. Accelerating or turning ships are not modelled. `seg_spread` can be large for them, but a large value alone does not prove that the ship accelerated.
 - Compared with AIS on two ships only.
 - Some ICEYE products store amplitude with a power mapping. The amplitude must be made linear first; `aetos-sar-io` does this.
 - The geometry code is a deliberate copy of the one in `aetos-sar-io`, so that the package stays independent. Change both together.
