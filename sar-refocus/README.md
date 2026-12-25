@@ -194,19 +194,22 @@ def speed_over_ground(result, course_deg):
     return result.v_curv / k
 ```
 
-If you know only the axis of the ship, not which end is the bow, try both directions. The one that gives a positive SOG is right, provided that `sigma_conj` is right.
+Use it only when `result.clear` is `True`. If you know only the axis of the ship, not which end is the bow, try both directions: the one that gives a positive SOG is right, provided that `sigma_conj` is right and that neither `v_curv` nor `k` is close to 0. The function does not check any of this.
 
-**The course is an input. It cannot be computed from `v_curv`.** It can come from AIS, from a shipping lane, or from the axis of the hull in the refocused image. This package does not measure the hull axis. The proof of concept did, for the two ships in [Validation](#validation):
+**The course is an input. It cannot be computed from `v_curv`.** It can come from AIS, from a shipping lane, or from the axis of the hull. Do not pass an angle measured on the picture: the image axes are not north and east, and the picture can be mirrored, so the axis must first be converted to ground coordinates. This package does not measure the hull axis. The proof of concept did, for the two ships in [Validation](#validation) (these two courses cannot be repeated from this repository):
 
 | Ship | Course from hull axis | SOG with the hull axis | SOG with the AIS course | SOG from AIS |
 | --- | ---: | ---: | ---: | ---: |
 | A | 359.2° | 4.70 m/s | 4.89 m/s | 4.76 m/s |
 | B | 178.8° | 4.91 m/s | 5.37 m/s | 5.11 m/s |
 
+The hull axis gives values closer to AIS here only because its error partly cancels the error of `v_curv` for both ships. It is not better than the true course.
+
 Before you use it:
 
-- **The hull axis is not the course.** Wind and current make a ship drift sideways. For ships A and B the hull axis differed from the AIS course by 5 and 10 degrees.
-- **Errors grow when the ship crosses the satellite track.** An error in `v_curv` is multiplied by `1 / |k|`, which is 1.0 for ship A. In the same scene it would be about 1.9 for a course of 260 degrees and about 5 for 280 degrees. Near 291 degrees `k` is 0 and no speed can be computed.
+- **The hull axis is not the course.** For ships A and B it differed from the AIS course by 5 and 10 degrees. Two causes are possible: drift from wind and current, and errors in measuring the axis. The heading that the ships sent by AIS (353 and 177 degrees) suggests mostly the second for ship A and mostly the first for ship B.
+- **An error in the course changes the speed.** In this scene an error of 5 degrees changes SOG by about 5 % for a course of 354 degrees, up to 18 % at 260 degrees and up to 87 % at 280 degrees.
+- **Errors grow when the ship crosses the satellite track.** An error in `v_curv` is multiplied by `1 / |k|`, which is 1.0 to 1.1 for ships A and B. In the same scene it would be about 1.9 for a course of 260 degrees and about 5 for 280 degrees. Near 111 and 291 degrees `k` is 0 and no speed can be computed.
 - **Two ships do not validate this step.** Treat the result as an estimate.
 
 ## Method
