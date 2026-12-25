@@ -81,7 +81,7 @@ A product can be 15 GB. Each ship takes about 5 to 10 minutes and 3 GB of memory
 
 ## What it does not do
 
-- **No speed or course over ground.** The result is one component of the velocity, the part along the satellite track (`v_curv` in the code, exact definition [here](sar-refocus/README.md#what-v_curv-is)): positive if the ship moves in the satellite's flight direction, negative against it. Speed and course need a second component, which is not measured.
+- **No speed or course over ground.** The result is one component of the velocity, the part along the satellite track (`v_curv` in the code, exact definition [here](sar-refocus/README.md#what-v_curv-is)): positive if the ship moves in the satellite's flight direction, negative against it. Speed and course need a second component, which is not measured. If you already know the course of the ship, you can compute the speed: see [From `v_curv` to speed over ground](sar-refocus/README.md#from-v_curv-to-speed-over-ground).
 - **Accuracy is not established.** The result was compared with AIS for two ships in one scene; the differences were -0.12 and +0.23 m/s. The other checks are tests on simulated ships and comparisons with the proof of concept; they do not measure accuracy.
 - **ICEYE only.** `sar-io` reads no other sensor. The other two packages accept arrays from any sensor but were tested on ICEYE only.
 

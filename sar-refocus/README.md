@@ -65,7 +65,7 @@ If the radar looks exactly sideways, `R_dot = 0` and `v_curv = v_az`. If it look
 
 Terms in `|v_ship|^2` and the small change of the satellite acceleration term are neglected.
 
-`v_curv` is **not** speed or course over ground. Those need a second velocity component, which this package does not measure.
+`v_curv` is **not** speed or course over ground. Those need a second velocity component, which this package does not measure. If you know the direction of the ship, see [From `v_curv` to speed over ground](#from-v_curv-to-speed-over-ground).
 
 ### Sign convention
 
@@ -179,6 +179,35 @@ Fixed in the code: the full-aperture run searches ±3 m/s around the main result
 | `lat_deg`, `lon_deg`, `h_m` | target position |
 
 Vectors are in ECEF coordinates.
+
+## From `v_curv` to speed over ground
+
+The package does not give speed over ground (SOG). If you know the direction in which the ship moves, you can compute it. Divide `v_curv` by the part of a unit vector in that direction that the radar measures:
+
+```python
+import numpy as np
+
+def speed_over_ground(result, course_deg):
+    """SOG in m/s for a course in degrees clockwise from north."""
+    g, c = result.geometry, np.radians(course_deg)
+    k = np.dot(g["e_curv"], np.sin(c) * g["e_E"] + np.cos(c) * g["e_N"])
+    return result.v_curv / k
+```
+
+If you know only the axis of the ship, not which end is the bow, try both directions. The one that gives a positive SOG is right, provided that `sigma_conj` is right.
+
+**The course is an input. It cannot be computed from `v_curv`.** It can come from AIS, from a shipping lane, or from the axis of the hull in the refocused image. This package does not measure the hull axis. The proof of concept did, for the two ships in [Validation](#validation):
+
+| Ship | Course from hull axis | SOG with the hull axis | SOG with the AIS course | SOG from AIS |
+| --- | ---: | ---: | ---: | ---: |
+| A | 359.2° | 4.70 m/s | 4.89 m/s | 4.76 m/s |
+| B | 178.8° | 4.91 m/s | 5.37 m/s | 5.11 m/s |
+
+Before you use it:
+
+- **The hull axis is not the course.** Wind and current make a ship drift sideways. For ships A and B the hull axis differed from the AIS course by 5 and 10 degrees.
+- **Errors grow when the ship crosses the satellite track.** An error in `v_curv` is multiplied by `1 / |k|`, which is 1.0 for ship A. In the same scene it would be about 1.9 for a course of 260 degrees and about 5 for 280 degrees. Near 291 degrees `k` is 0 and no speed can be computed.
+- **Two ships do not validate this step.** Treat the result as an estimate.
 
 ## Method
 
